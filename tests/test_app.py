@@ -20,7 +20,8 @@ from db import database
 
 @pytest.fixture(autouse=True)
 def fresh(tmp_path, monkeypatch):
-    monkeypatch.delenv("SQLITECLOUD_URL", raising=False)
+    monkeypatch.delenv("TURSO_DATABASE_URL", raising=False)
+    monkeypatch.delenv("TURSO_AUTH_TOKEN", raising=False)
     monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.setenv("DB_PATH", str(tmp_path / "tests.db"))
     monkeypatch.setenv("ADMIN_PASSWORD", secrets.token_urlsafe(24))
@@ -207,26 +208,47 @@ def test_filter_zero_and_reserve_cancel():
         assert goods(c, id=1)[0]["available"] == 8
 
 
-def test_render_requires_external_database(monkeypatch):
-    monkeypatch.setenv("RENDER", "true")
-    with pytest.raises(RuntimeError, match="SQLITECLOUD_URL"), database():
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"RENDER": "true"},
+        {"TURSO_DATABASE_URL": "libsql://db.example.invalid"},
+        {"TURSO_AUTH_TOKEN": "dummy"},
+        {"TURSO_DATABASE_URL": "local.db", "TURSO_AUTH_TOKEN": "dummy"},
+    ],
+)
+def test_no_local_fallback(monkeypatch, env):
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    with pytest.raises(RuntimeError, match="TURSO_DATABASE_URL"), database():
         pass
 
 
-def test_driver_path_and_transactions(monkeypatch):
-    # Exercise the Cloud branch with a DB-API stand-in. No real cloud service is contacted.
-    import sqlitecloud, sqlite3
+def test_turso_configuration(monkeypatch, tmp_path):
+    # Connect through the actual libSQL driver to a disposable local file.
+    import libsql
 
-    monkeypatch.setenv("SQLITECLOUD_URL", "test-double")
-    monkeypatch.setattr(
-        sqlitecloud,
-        "connect",
-        lambda uri: sqlite3.connect(os.environ["DB_PATH"], isolation_level=None),
-    )
+    original = libsql.connect
+    url = "libsql://db.example.invalid"
+    token = secrets.token_hex()
+    monkeypatch.setenv("TURSO_DATABASE_URL", url)
+    monkeypatch.setenv("TURSO_AUTH_TOKEN", token)
+
+    def local_driver(*, database, auth_token, isolation_level):
+        assert database == url and auth_token == token
+        return original(str(tmp_path / "libsql.db"), isolation_level=isolation_level)
+
+    monkeypatch.setattr(libsql, "connect", local_driver)
+    seed()
     with database(True) as c:
-        book(c, form())
+        bid = book(c, form())
+        rid, total = reserve(c, {"1": 4, "22": 4}, "20000000", appointment=bid)
+        assert total == 80600 and rid > 0 and bid > 0
     with pytest.raises(Invalid), database(True) as c:
         book(c, form(hour=10))
         book(c, form())
+    seed()
     with database() as c:
         assert slots(c, future())[9] == "Aizņemts" and slots(c, future())[10] == "Brīvs"
+        assert len(goods(c)) == 35 and goods(c, id=1)[0]["available"] == 4
+    assert "09:00" not in brivie_laiki(future())["rezultati"]

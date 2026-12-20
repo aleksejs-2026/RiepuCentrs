@@ -18,7 +18,7 @@ python configure.py
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Windows manuālai palaišanai aktivizācijas vietā lietojiet `.venv\Scripts\python.exe` katrā Python komandā. Lokāli lietotne pirmajā palaišanā izveido serviss.db. Neaugšupielādējiet šo failu vai .env. Publiskai izvietošanai paredzēts render.yaml ar atsevišķu SQLite Cloud datubāzi.
+Windows manuālai palaišanai aktivizācijas vietā lietojiet `.venv\Scripts\python.exe` katrā Python komandā. Lokāli lietotne pirmajā palaišanā izveido serviss.db. Neaugšupielādējiet šo failu vai .env. Publiskai izvietošanai paredzēts render.yaml ar atsevišķu Turso Cloud datubāzi. Izvēlieties **libSQL** dzinēju (SQLite atzars). Render instalē requirements-render.txt un nolasa TURSO_DATABASE_URL un TURSO_AUTH_TOKEN. Lokāli bez šiem mainīgajiem darbojas standarta SQLite.
 
 ## Pārbaudes
 

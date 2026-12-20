@@ -20,3 +20,7 @@ Uzdevumi pārstāstīti latviski. Koda un dokumentācijas izstrādē izmantots C
 | Groza saite sākumā atzīmēja rezervācijas izvēli, bet datuma maiņa nepārsūtīja cart parametru. | Veidnes pārbaudē datuma saitei un formai trūka šī parametra. | Pievienoja parametru abām vietām. Pārlūkā pēc datuma maiņas saglabāja vienlaikus pierakstu un 806 € pasūtījumu. |
 | Filtru pārbaude ignorēja skaitlisko ET vērtību 0. | Koda pārskatā redzēja, ka Python nosacījums nulli uztver kā aplamu. | Tagad izlaiž tikai None un tukšu virkni. |
 | Aģents darba lapas 4. jautājuma tekstu novietoja uz tabulas līnijas. | Pēc PDF renderēšanas bija redzama pārklāšanās. | Pārvietoja tekstu augstāk un atkārtoti pārbaudīja PDF. |
+
+## Izvietošanas plāna maiņa
+
+Lietotājs ziņoja, ka SQLite Cloud nepieņem jaunus lietotājus. MI iepriekš bija ieteicis šo pakalpojumu, paļaujoties uz cenu lapu. Pakalpojuma sniedzēja [paziņojums](https://blog.sqlite.ai/sqliteai-is-joining-akamai) apstiprināja reģistrācijas slēgšanu. Vietējā versija turpina izmantot SQLite. Render konfigurācijā pievienots Turso Cloud libSQL savienojums. Lokālajā pārbaudē izmantots īstais libSQL draiveris ar pagaidu failu, bez piekļuves attālinātai datubāzei.
