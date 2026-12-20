@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% block title %}Administrācija{% endblock %}{% block content %}
+<div class="wrap section stack">
+{% if tab=='parskats' %}
+<h2>Šodien · {{day|lv}}</h2>
+<div class="grid">
+{% for n,k,link in [(appts|rejectattr('status','eq','cancelled')|list|length,'Pieraksti','pieraksti'),(times.values()|select('eq','Brīvs')|list|length,'Brīvie laiki','pieraksti'),(orders|selectattr('state','eq','reserved')|list|length,'Aktīvās rezervācijas','rezervacijas'),(items|selectattr('kind','eq','riepas')|sum(attribute='stock'),'Riepas noliktavā','noliktava'),(items|selectattr('kind','eq','diski')|sum(attribute='stock'),'Diski noliktavā','noliktava'),(items|selectattr('available','lt',4)|list|length,'Atlicis mazāk par 4 gab.','noliktava')] %}
+<a class="panel" href="/admin/{{link}}"><h2>{{n}}</h2>{{k}}</a>{% endfor %}</div>
+{% elif tab=='pieraksti' %}
+<h2>Pieraksti</h2>
+<form class="formrow"><label>Datums<input type="date" name="day" value="{{day}}" required></label><button class="btn dark sm">Skatīt</button><a class="btn sm" href="/pieraksts?day={{day}}">+ Jauns pieraksts</a></form>
+<form action="/admin/bloks" method="post" class="panel formrow">{{hidden()}}<input type="hidden" name="day" value="{{day}}">
+<label>{{day|lv}}<select name="hour"><option value="all">Visa diena</option>{% for h,s in times.items() %}<option value="{{h}}">{{h}}:00 · {{s}}</option>{% endfor %}</select></label>
+<button name="mode" value="close" class="btn sm dark">Slēgt</button><button name="mode" value="open" class="btn sm">Atvērt</button></form>
+{% for a in appts %}<div class="panel stack"><div class="row spread"><h3>{{a.hour}}:00 · {{a.service}}</h3><b>{{statuses[a.status]}}</b></div>
+<div>#{{a.id}} · {{a.phone}} · {{a.name}} {{a.car}} {{a.note}}</div>
+{% if a.status=='confirmed' %}<form action="/admin/statuss" method="post" class="formrow">{{hidden()}}<input type="hidden" name="day" value="{{day}}"><input type="hidden" name="id" value="{{a.id}}">
+<a class="btn dark sm" href="/pieraksts?edit={{a.id}}">Mainīt</a>
+<label>Darbība<select name="status" required><option value="">Izvēlieties</option><option value="completed">Pabeigt</option><option value="cancelled">Atcelt</option><option value="no_show">Neieradās</option></select></label><button class="btn sm">Saglabāt</button></form>{% endif %}</div>{% else %}<p>Šajā datumā pierakstu nav.</p>{% endfor %}
+{% elif tab=='noliktava' %}
+<h2>Noliktava</h2><form class="formrow"><label>Prece<input name="q" value="{{q.get('q','')}}"></label><button class="btn sm dark">Meklēt</button><a class="btn sm" href="/admin/prece?kind=riepas">+ Riepas</a><a class="btn sm" href="/admin/prece?kind=diski">+ Diski</a></form>
+{% for p in items %}<div class="panel row spread"><div><b>#{{p.id}} · {{p.brand}} {{p.model}} · {{p.cents|money}}</b> {{'· Slēpta' if not p.visible}}<br>{{p.size}}<br>Noliktavā {{p.stock}} · Rezervēts {{p.held}} · <b class="{{'bad' if p.available<4}}">Pieejams {{p.available}}</b></div>
+<div class="row">{% if p.visible %}<a class="link" href="/prece/{{p.id}}">Pārdot / rezervēt</a>{% endif %}<a class="btn sm dark" href="/admin/prece?pid={{p.id}}">Rediģēt</a></div></div>{% else %}Nekas nav atrasts.{% endfor %}
+{% elif tab=='prece' %}
+<h2>{{kind|capitalize}} · {{'Rediģēt' if p else 'Pievienot'}}</h2>
+<form action="/admin/prece" method="post" class="panel stack">{{hidden()}}<input type="hidden" name="id" value="{{p.id}}"><input type="hidden" name="kind" value="{{kind}}">
+<div class="grid">
+{% set common=[('brand','Ražotājs'),('model','Modelis'),('diameter','Diametrs (R)'),('stock','Skaits noliktavā')] %}
+{% set specific=[('width','Platums (mm)'),('profile','Profils'),('load_index','Slodzes indekss'),('speed','Ātruma indekss')] if kind=='riepas' else [('rim_width','Platums (J)'),('pcd','PCD'),('et','ET'),('dia','DIA'),('material','Materiāls')] %}
+{% for key,label in common+specific %}<label>{{label}}<input name="{{key}}" value="{{p.get(key,'')}}" required></label>{% endfor %}
+{% if kind=='riepas' %}<label>Sezona<select name="season">{% for s in seasons %}<option {{'selected' if s==p.season}}>{{s}}</option>{% endfor %}</select></label>{% endif %}
+<label>Cena (€ / gab.)<input name="price" type="number" step=".01" min=".01" value="{{p.cents/100 if p}}" required></label>
+</div><label class="row"><input type="checkbox" name="visible" {{'checked' if not p or p.visible}}>Rādīt katalogā</label><button class="btn">Saglabāt preci</button></form>
+{% elif tab=='rezervacijas' %}
+<div class="row spread"><h2>Rezervācijas un pārdošana</h2><a class="btn" href="/admin/noliktava">Jauns pasūtījums</a></div>
+{% for o in orders %}<div class="panel stack"><div class="row spread"><b>#{{o.id}} · {{o.phone}} · {{o.created|local}}</b><b>{{order_states[o.state]}} · {{o.total|money}}</b></div>
+<span>{{o['items']}} {% if o.appointment_id %} · Pieraksts #{{o.appointment_id}}{% endif %}</span>
+{% if o.state=='reserved' %}<form method="post" action="/admin/pasutijums" class="row">{{hidden()}}<input type="hidden" name="id" value="{{o.id}}"><span>Spēkā līdz {{o.expires|local}}</span><button name="state" value="sold" class="btn sm">Pārdot</button><button name="state" value="cancelled" class="btn dark sm">Atcelt</button></form>{% endif %}</div>{% endfor %}
+{% elif tab=='cenas' %}
+<h2>Pakalpojumu cenas</h2>
+{% for s in services %}<form method="post" action="/admin/cena" class="panel formrow">{{hidden()}}<input type="hidden" name="id" value="{{s.id}}"><label>{{s.name}} (€)<input type="number" name="price" step="0.01" min="0.01" required value="{{s.cents/100}}"></label><button class="btn sm">Saglabāt</button></form>{% endfor %}
+{% endif %}
+</div>{% endblock %}

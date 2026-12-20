@@ -250,3 +250,66 @@ async def submit(request: Request, action: str):
                 return go("/admin")
             return await run_in_threadpool(admin_action, request, action[6:], f)
         return await run_in_threadpool(public_action, request, action, f)
+
+
+@app.get("/admin")
+@app.get("/admin/{tab}")
+def administration(
+    request: Request, tab: str = "parskats", day: str = "", pid: int = 0
+):
+    if not request.session.get("admin"):
+        return page(request, "login")
+    day = parse_day(day).isoformat() if day else clock().date().isoformat()
+    with database() as c:
+        data = {}
+        if tab in ("parskats", "pieraksti"):
+            data["appts"] = rows(
+                c,
+                "SELECT a.*,s.name AS service FROM appointments a JOIN services s ON s.id=a.service_id WHERE day=? ORDER BY hour",
+                day,
+            )
+            data["times"] = slots(c, day)
+        if tab in ("parskats", "rezervacijas"):
+            data["orders"] = orders(c)
+        if tab in ("parskats", "noliktava"):
+            data["items"] = goods(
+                c,
+                admin=True,
+                q=request.query_params.get("q", "") if tab == "noliktava" else "",
+            )
+        if tab == "prece":
+            result = goods(c, admin=True, id=number(pid)) if pid else []
+            data["p"] = result[0] if result else {}
+            data["kind"] = data["p"].get(
+                "kind", request.query_params.get("kind", "riepas")
+            )
+        if tab == "cenas":
+            data["services"] = services(c)
+        return page(request, "admin", tab=tab, day=day, **data)
+
+
+def admin_action(r, act, f):
+    target = "/admin"
+    with database(True) as c:
+        if act in ("statuss", "bloks"):
+            if act == "statuss":
+                change(c, f)
+            else:
+                block(c, f)
+            target += "/pieraksti?day=" + parse_day(f.get("day")).isoformat()
+        elif act == "pasutijums":
+            finish(c, number(f.get("id")), f.get("state"))
+            target += "/rezervacijas"
+        elif act == "prece":
+            product(c, f)
+            target += "/noliktava"
+        elif act == "cena":
+            c.execute(
+                "UPDATE services SET cents=? WHERE id=?",
+                (amount(f.get("price")), number(f.get("id"))),
+            )
+            target += "/cenas"
+        else:
+            raise Invalid("Nezināma darbība.")
+    r.session["message"] = "Izmaiņas saglabātas."
+    return go(target)
