@@ -24,3 +24,13 @@ Uzdevumi pārstāstīti latviski. Koda un dokumentācijas izstrādē izmantots C
 ## Izvietošanas plāna maiņa
 
 Lietotājs ziņoja, ka SQLite Cloud nepieņem jaunus lietotājus. MI iepriekš bija ieteicis šo pakalpojumu, paļaujoties uz cenu lapu. Pakalpojuma sniedzēja [paziņojums](https://blog.sqlite.ai/sqliteai-is-joining-akamai) apstiprināja reģistrācijas slēgšanu. Vietējā versija turpina izmantot SQLite. Render konfigurācijā pievienots Turso Cloud libSQL savienojums. Lokālajā pārbaudē izmantots īstais libSQL draiveris ar pagaidu failu, bez piekļuves attālinātai datubāzei.
+
+## Claude pārbaude. T2 2. rinda
+
+Pirmajā pieprasījumā par 205/55 R16 ziemas riepām Claude rīkam `meklet_riepas` nosūtīja `skaits = 50`, lai gan vajadzēja cenu par četrām riepām. Rīks atlasa preces, kuru atlikums ir vismaz pieprasītais skaits. Tāpēc Claude atrada tikai Michelin Alpin 7 un izlaida Nokian Snowproof 2, jo noliktavā bija 20 šī modeļa riepu. Kļūdu atklājām, salīdzinot kataloga rezultātus ar rīka pieprasījumu un atkārtojot izsaukumu ar abām vērtībām.
+
+Precizētā uzvedne:
+
+> Izmantojot RiepuCentrs MCP servera rīku meklet_riepas, atrodi visas pieejamās ziemas riepas ar izmēru 205/55 R16. Izmanto parametru skaits = 4. Parādi visus atrastos modeļus, pieejamo daudzumu noliktavā, cenu par vienu riepu un kopējo cenu par četrām riepām.
+
+[Atkārtotais izsaukums](docs/ekranuznemumi/2.png) sakrita ar katalogu. Četras Michelin Alpin 7 riepas maksāja 360,00 € (4 × 90,00 €), bet četras Nokian Snowproof 2 riepas maksāja 430,00 € (4 × 107,50 €).
