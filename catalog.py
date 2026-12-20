@@ -1,6 +1,6 @@
 import time
 from decimal import Decimal, InvalidOperation
-from db import rows, one
+from db import rows
 from seed import SEASONS
 
 
