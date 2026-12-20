@@ -197,3 +197,36 @@ def test_web():
             ),
         )
         assert meklet_riepas("DEMO")["rezultati"]
+
+
+def test_filter_zero_and_reserve_cancel():
+    with database(True) as c:
+        assert not goods(c, "diski", et=0)
+        rid, _ = reserve(c, {"1": 4}, "20000000")
+        finish(c, rid, "cancelled")
+        assert goods(c, id=1)[0]["available"] == 8
+
+
+def test_render_requires_external_database(monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    with pytest.raises(RuntimeError, match="SQLITECLOUD_URL"), database():
+        pass
+
+
+def test_driver_path_and_transactions(monkeypatch):
+    # Exercise the Cloud branch with a DB-API stand-in. No real cloud service is contacted.
+    import sqlitecloud, sqlite3
+
+    monkeypatch.setenv("SQLITECLOUD_URL", "test-double")
+    monkeypatch.setattr(
+        sqlitecloud,
+        "connect",
+        lambda uri: sqlite3.connect(os.environ["DB_PATH"], isolation_level=None),
+    )
+    with database(True) as c:
+        book(c, form())
+    with pytest.raises(Invalid), database(True) as c:
+        book(c, form(hour=10))
+        book(c, form())
+    with database() as c:
+        assert slots(c, future())[9] == "Aizņemts" and slots(c, future())[10] == "Brīvs"

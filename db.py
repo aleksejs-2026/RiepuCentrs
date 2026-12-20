@@ -29,7 +29,8 @@ def database(write=False):
             conn.execute("BEGIN IMMEDIATE")
         yield conn
         if write:
-            conn.commit()
+            # Explicit SQL lets the cloud driver propagate commit failures.
+            conn.execute("COMMIT")
     except Exception:
         if write:
             conn.rollback()
