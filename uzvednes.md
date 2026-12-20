@@ -40,3 +40,11 @@ Precizētā uzvedne:
 > Izmantojot RiepuCentrs MCP servera rīku meklet_diskus, atrodi visus pieejamos R17 diskus ar skrūvju izvietojumu 5x112. Izmanto parametru skaits = 1. Norādi katra diska ražotāju, modeli, tehniskos parametrus, pieejamo daudzumu noliktavā un cenu par vienu disku.
 
 [Claude atbildē](docs/ekranuznemumi/3.png) visu trīs preču nosaukumi, parametri, daudzumi un cenas sakrita ar katalogu. Claude piebilda, ka OZ Racing modelis nav norādīts. Demonstrācijas datos ražotājs ir OZ un modelis ir Racing. Rīks abus laukus apvieno vienā nosaukumā, tāpēc no tā atbildes nevar droši noteikt robežu starp ražotāju un modeli.
+
+## Claude pārbaude. T2 1. un 4. rinda
+
+Abas reizes Claude saņēma vienu un to pašu jautājumu.
+
+> Izmantojot RiepuCentrs MCP serveri, noskaidro, kādi brīvie laiki ir pieejami riepu maiņai 2026. gada 23. decembrī.
+
+[Pirmajā reizē](docs/ekranuznemumi/1.png) rīks `brivie_laiki` uzrādīja sešus brīvos laikus (09:00, 11:00, 12:00, 14:00, 15:00 un 17:00). [Atkārtotajā pārbaudē](docs/ekranuznemumi/4.png) pēc pieraksta izveides plkst. 14:00 palika pieci brīvie laiki. Vietnes kalendārā 14:00 bija atzīmēts kā aizņemts. Pārējie laiki abās atbildēs sakrita.
