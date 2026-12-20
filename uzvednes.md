@@ -48,3 +48,9 @@ Abas reizes Claude saņēma vienu un to pašu jautājumu.
 > Izmantojot RiepuCentrs MCP serveri, noskaidro, kādi brīvie laiki ir pieejami riepu maiņai 2026. gada 23. decembrī.
 
 [Pirmajā reizē](docs/ekranuznemumi/1.png) rīks `brivie_laiki` uzrādīja sešus brīvos laikus (09:00, 11:00, 12:00, 14:00, 15:00 un 17:00). [Atkārtotajā pārbaudē](docs/ekranuznemumi/4.png) pēc pieraksta izveides plkst. 14:00 palika pieci brīvie laiki. Vietnes kalendārā 14:00 bija atzīmēts kā aizņemts. Pārējie laiki abās atbildēs sakrita.
+
+## Claude pārbaude. T2 5. rinda
+
+> Izmantojot RiepuCentrs MCP servera rīku meklet_riepas, pārbaudi, vai noliktavā ir pieejamas riepas ar modeli XYZ000. Ja šādas riepas nav atrastas, skaidri norādi, ka tās datubāzē nav atrodamas.
+
+[Claude izsaukumā](docs/ekranuznemumi/5.png) rīks saņēma meklējumu XYZ000 un parametru `skaits = 10`. Rīks atgrieza tukšu sarakstu un paziņojumu “Nekas nav atrasts.”. Tā kā daudzuma filtrs varētu izslēgt preces ar mazāku atlikumu, rezultātu papildus pārbaudījām katalogā bez skaita filtra un attālinātajā MCP serverī ar `skaits = 1`. Arī tad nebija neviena atbilstoša ieraksta.
