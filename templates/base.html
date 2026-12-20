@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Riepu serviss Rīgā{% endblock %} · RiepuCentrs</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/site.js"></script>
+</head>
+<body>
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{name}}"/></svg>{% endmacro %}
+{% macro hidden() %}<input type="hidden" name="csrf" value="{{csrf}}">{% endmacro %}
+{% macro logo() %}<a class="logo" href="/"><svg viewBox="0 0 42 38" aria-hidden="true"><g fill="#ff591b" transform="skewX(-19) translate(12 0)"><path d="M0 3H10V12L0 19ZM0 23L10 16V35H0ZM14 3H24V19L14 12ZM14 16L24 23V35H14Z"/></g></svg>Riepu<span>Centrs</span></a>{% endmacro %}
+<header><div class="wrap bar">{{logo()}}
+<nav id="menu">{% for url,label in [('/','Sākums'),('/riepas','Riepas'),('/diski','Diski'),('/izmeri','Auto izmēri'),('/pakalpojumi','Pakalpojumi'),('/#kontakti','Kontakti')] %}<a href="{{url}}" class="{{'active' if path==url}}">{{label}}</a>{% endfor %}</nav>
+<a href="/grozs" class="basket" aria-label="Grozs, {{count}} preces">{{icon('cart')}}{% if count %}<b>{{count}}</b>{% endif %}</a>
+<a href="/pieraksts" class="btn top">{{icon('calendar')}} Pierakstīties</a>
+<button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Izvēlne">{{icon('menu')}}</button></div></header>
+{% if admin %}<div class="adminbar"><div class="wrap row"><a href="/admin">Pārskats</a><a href="/admin/pieraksti">Pieraksti</a><a href="/admin/noliktava">Noliktava</a><a href="/admin/rezervacijas">Rezervācijas</a><a href="/admin/cenas">Cenas</a><form method="post" action="/iziet">{{hidden()}}<button class="link">Iziet</button></form></div></div>{% endif %}
+{% if message %}<p role="status" class="wrap notice">{{message}}</p>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer id="kontakti"><div class="wrap"><div class="row spread">{{logo()}}<span>{{icon('pin')}} Rīga, Parauga iela 12</span><span>{{icon('clock')}} P.–Pk. 09.00–18.00</span><a href="mailto:serviss@riepucentrs.example">serviss@riepucentrs.example</a></div>
+<div class="row spread small"><span>Mācību projekts · Visi dati ir izdomāti. Neievadiet īstus personas datus.</span><a href="/admin">Administrācija ↗</a></div></div></footer>
+</body></html>

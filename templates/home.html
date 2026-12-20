@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero"><div class="wrap">
+<div class="eyebrow">Riepu serviss Rīgā</div>
+<h1>Riepu maiņa<br><em>bez rindas.</em></h1>
+<p>Izvēlies laiku, rezervē riepas vai diskus.<br>Viens auto, viena stunda.</p>
+<div class="row"><a class="btn" href="/pieraksts">{{icon('calendar')}} Pieteikt riepu maiņu</a><a href="/riepas" class="btn glass">Skatīt riepas {{icon('arrow')}}</a></div>
+</div></section>
+<div class="strip"><div class="wrap row spread">
+<a href="/pieraksts?day={{day}}" class="row"><i></i><span>Tuvākais brīvais laiks</span> <b>{% if hour %}{{day|lv}} · {{'%02d'|format(hour)}}:00{% else %}Skatīt kalendāru{% endif %}</b> {{icon('arrow')}}</a>
+<div class="row hours">{{icon('clock')}} Pirmdiena–piektdiena <b>09:00–18:00</b></div></div></div>
+<section class="wrap section"><div class="row spread"><h2>Atrodi savam auto</h2><a href="/izmeri" class="textlink">{{icon('car')}} Meklēt pēc auto {{icon('arrow')}}</a></div>
+<div class="grid two">{% for k,t,s in [('riepas','Riepas','Ziemas, vasaras un vissezonas'),('diski','Diski','Jauni diski dažādiem auto')] %}
+<a class="category panel" href="/{{k}}"><img src="/static/{{k}}.webp" alt=""><h3>{{t}}</h3><p>{{s}}</p><span class="textlink">Skatīt katalogu {{icon('arrow')}}</span></a>{% endfor %}</div></section>
+<section class="wrap section compact">{% include 'service_list.html' %}</section>
+{% endblock %}

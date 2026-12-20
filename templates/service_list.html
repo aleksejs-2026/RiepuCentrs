@@ -1,0 +1,3 @@
+<h2>Riepu maiņas cenas</h2>
+<p>Cena par četru riepu maiņu. Katram auto atvēlam vienu stundu.</p>
+<div class="grid prices">{% for s in services %}<a href="/pieraksts?service={{s.id}}" class="panel"><b>{{s.name.split()[-1]}}</b><h3>{{s.cents|money}}</h3><span class="textlink">Pierakstīties {{icon('arrow')}}</span></a>{% endfor %}</div>
