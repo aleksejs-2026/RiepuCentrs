@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiepuCentrs | Noslēguma darbs</title>
+<style>
+@font-face{font-family:Inter;src:url(../static/body.ttf)}
+@font-face{font-family:Inter;font-weight:bold;src:url(../static/bold.ttf)}
+*{box-sizing:border-box}html{scroll-snap-type:y mandatory}body{margin:0;font:clamp(18px,2.1vw,38px)/1.45 Inter,Arial,sans-serif;color:#191b20;counter-reset:n}
+section{min-height:100vh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:center;padding:8vh 8vw;counter-increment:n}
+section:not(:first-child):after{content:counter(n,decimal-leading-zero) ' / 10';position:absolute;bottom:5vh;right:7vw;font-size:55%;font-weight:bold}
+h1,h2{line-height:1.04;letter-spacing:-.05em;margin:0 0 4vh}h1{font-size:7vw}h2{font-size:4.2vw}h1 span,.dark strong{color:#ff6729}
+p{margin:1.5vh 0;max-width:49ch}.dark{background:#17191e;color:#fff}
+section:first-child{background:linear-gradient(90deg,#090b10f5,#080a1170 50%,transparent 80%),url(../static/hero.webp) center center/cover;color:white}
+section:first-child p{max-width:23em}.cols{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+.big{font-size:10vw;color:#d64209;font-weight:bold;letter-spacing:-.06em;line-height:1.1}img{align-self:center;max-height:58vh;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:88%}td,th{padding:1.65vh .7vw;border-bottom:1px solid #9297a3;text-align:left}th{text-align:left;font-size:85%}tr:last-child td{border-bottom:0}.nums td:not(:first-child),.nums th:not(:first-child){text-align:right}
+strong{color:#bd3900}aside{display:none}
+@media(max-aspect-ratio:1/1){.cols{grid-template-columns:1fr}h1{font-size:12vw}h2{font-size:8vw}img{max-height:30vh}.nums{font-size:3.2vw}section:first-child{background-position:63% center}table{font-size:3.4vw}}
+@media print{@page{size:16in 9in;margin:0}section{break-after:page;print-color-adjust:exact}section:last-child{break-after:auto}}
+</style></head>
+<body>
+<section><h1>Riepu<span>Centrs</span></h1><p>Tiešsaistes pieraksts riepu maiņai un preču rezervēšana ar MCP serveri</p><aside>Atvērt sākumlapu pēc prezentācijas. Auto attēls ir MI ilustrācija.</aside></section>
+<section><h2>Viens meistars var pieņemt deviņus auto</h2><div class="cols"><div><div class="big">9</div>pieraksti darba dienā</div><div><p>Serviss strādā no 9.00 līdz 18.00. Katra riepu maiņa ilgst stundu.</p><p>Ja divi klienti izvēlas to pašu laiku, sistēma drīkst apstiprināt tikai vienu pierakstu.</p></div></div></section>
+<section><h2>Ko klients var izdarīt bez konta?</h2><div class="cols"><div><p>Klients izvēlas brīvu stundu un ievada tālruņa numuru. Pēc apstiprināšanas viņš saņem pieraksta numuru.</p><p>Riepas un diskus var rezervēt atsevišķi. Šāds pasūtījums kalendārā neaizņem vietu.</p></div><img src="../static/riepas.webp" alt="Riepas ilustrācija"></div></section>
+<section class="dark"><h2>Vietne un Claude izmanto kopīgus datus</h2><p><strong>Pārlūkā</strong> klients nosūta formu. FastAPI pārbauda ievadi un saglabā pierakstu SQLite datubāzē.</p><p><strong>Claude</strong> izvēlas MCP rīku pēc apraksta un nosūta parametrus uz /mcp. Rīks nolasa datus ar to pašu Python funkciju, kuru izmanto vietne.</p><aside>Parādīt booking.py funkciju slots un assistant_tools.py rīku brivie_laiki.</aside></section>
+<section><h2>Kā datubāze sasaista ierakstus?</h2><table><thead><tr><th>Tabulas</th><th>Saite</th></tr></thead><tbody>
+<tr><td>services un appointments</td><td>Daudzi pieraksti var norādīt uz vienu pakalpojumu.</td></tr>
+<tr><td>products, tires un rims</td><td>Kopīga cena un atlikums, atšķirīgi tehniskie parametri.</td></tr>
+<tr><td>reservations un reservation_items</td><td>Pasūtījumā katrai precei saglabā skaitu un tā brīža cenu.</td></tr>
+<tr><td>vehicles un vehicle_sizes</td><td>Auto ieraksts nosaka izmērus mācību katalogā.</td></tr>
+</tbody></table></section>
+<section><h2>Kad mainās pieejamais daudzums?</h2>
+<p>Klients uz 24 stundām rezervē četras no astoņām riepām.</p>
+<table class="nums"><tr><th>Posms</th><th>Noliktavā</th><th>Rezervētas</th><th>Pieejamas</th></tr>
+<tr><td>Sākumā</td><td>8</td><td>0</td><td>8</td></tr>
+<tr><td>Pēc rezervācijas</td><td>8</td><td>4</td><td><strong>4</strong></td></tr>
+<tr><td>Pēc pārdošanas</td><td>4</td><td>0</td><td><strong>4</strong></td></tr></table>
+<p>Pārdošanas brīdī fiziskais atlikums samazinās, un rezervācija beidzas.</p></section>
+<section class="dark"><h2>Pieci MCP rīki tikai lasa datus</h2><table>
+<tr><td>brivie_laiki</td><td>Kad trešdien varu nomainīt riepas?</td></tr>
+<tr><td>meklet_riepas</td><td>Cik maksā četras ziemas riepas 205/55 R16?</td></tr>
+<tr><td>meklet_diskus</td><td>Vai ir R17 diski ar skrūvju izvietojumu 5×112?</td></tr>
+<tr><td>auto_izmeri</td><td>Kādi izmēri ir Golf mācību ierakstā?</td></tr>
+<tr><td>pakalpojumu_cenas</td><td>Cik maksā R18 riepu maiņa?</td></tr></table></section>
+<section><h2>Kas drīkst mainīt datus?</h2><p><strong>Klients</strong> var pieteikties brīvā laikā. Serveris pārbauda tālruņa numuru un nepieņem pagājušu datumu.</p><p><strong>Administrators</strong> pēc pieteikšanās var pārcelt pierakstus un mainīt cenas. Serveris pārbauda sesiju un formas drošības marķieri.</p><p><strong>Claude</strong> redz brīvos laikus. MCP atbildēs nav klientu tālruņu.</p></section>
+<section><h2>Divi pieprasījumi uz vienu laiku</h2><div class="cols"><div><div class="big">1 no 2</div>pieprasījumiem saņēma apstiprinājumu</div><div><p>Lokālajā testā abi klienti vienlaikus pieprasīja plkst. 9.00.</p><p>Serveris pārbaudīja pieejamību transakcijā. Unikāls datubāzes indekss papildus aizliedz dubultu pierakstu.</p></div></div><aside>Avots ir tests/test_app.py, test_parallel. Parādīt arī kļūdainu tālruni.</aside></section>
+<section class="dark"><h2>Ko parādīja pārbaude?</h2><p>Pēc pieraksta izveides aizņemtā stunda pazuda no MCP brīvo laiku saraksta. Kad pasūtījumam trūka preču, sistēma atcēla arī saistīto pierakstu.</p><p><strong>Ierobežojums.</strong> Mācību katalogā ir 15 automobiļu piemēri. Reālai montāžai vajadzīgi ražotāja pārbaudīti izmēri.</p><aside>Demonstrācijā lūgt Claude nosaukt brīvos laikus, veikt pierakstu un atkārtot to pašu jautājumu.</aside></section>
+<script>
+const slides=[...document.querySelectorAll('section')];
+onkeydown=e=>{const i=slides.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2);const step=({ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1,Home:-i,End:slides.length-i-1})[e.key];if(step!==undefined){e.preventDefault();slides[i+step]?.scrollIntoView()}};
+</script></body></html>
