@@ -34,3 +34,9 @@ Precizētā uzvedne:
 > Izmantojot RiepuCentrs MCP servera rīku meklet_riepas, atrodi visas pieejamās ziemas riepas ar izmēru 205/55 R16. Izmanto parametru skaits = 4. Parādi visus atrastos modeļus, pieejamo daudzumu noliktavā, cenu par vienu riepu un kopējo cenu par četrām riepām.
 
 [Atkārtotais izsaukums](docs/ekranuznemumi/2.png) sakrita ar katalogu. Četras Michelin Alpin 7 riepas maksāja 360,00 € (4 × 90,00 €), bet četras Nokian Snowproof 2 riepas maksāja 430,00 € (4 × 107,50 €).
+
+## Claude pārbaude. T2 3. rinda
+
+> Izmantojot RiepuCentrs MCP servera rīku meklet_diskus, atrodi visus pieejamos R17 diskus ar skrūvju izvietojumu 5x112. Izmanto parametru skaits = 1. Norādi katra diska ražotāju, modeli, tehniskos parametrus, pieejamo daudzumu noliktavā un cenu par vienu disku.
+
+[Claude atbildē](docs/ekranuznemumi/3.png) visu trīs preču nosaukumi, parametri, daudzumi un cenas sakrita ar katalogu. Claude piebilda, ka OZ Racing modelis nav norādīts. Demonstrācijas datos ražotājs ir OZ un modelis ir Racing. Rīks abus laukus apvieno vienā nosaukumā, tāpēc no tā atbildes nevar droši noteikt robežu starp ražotāju un modeli.
