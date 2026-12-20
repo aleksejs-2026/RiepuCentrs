@@ -1,0 +1,8 @@
+<div class="grid">{% for p in items %}
+<a href="/prece/{{p.id}}" class="product panel stack">
+<img src="/static/{{p.kind}}.webp" alt="{{p.kind}}"><small>{{p.season or p.material}} · R{{p.diameter}}</small>
+<h3>{{p.brand}} {{p.model}}</h3>
+<span>{{p.size}}</span>
+<div class="row spread"><b>{{p.cents|money}} / gab.</b><small class="{{'good' if p.available else 'bad'}}">{{p.available}} gab.</small></div>
+<span class="textlink">Skatīt preci {{icon('arrow')}}</span></a>
+{% else %}<p>Preces nav atrastas. Mainiet atlases kritērijus.</p>{% endfor %}</div>

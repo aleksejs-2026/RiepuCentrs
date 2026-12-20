@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{kind|capitalize}}{% endblock %}
+{% block content %}
+<div class="wrap section">
+<div class="row spread"><h2>{{kind|capitalize}}</h2><a class="textlink" href="/izmeri">{{icon('car')}} Meklēt pēc auto {{icon('arrow')}}</a></div>
+<p>Tikai jaunas preces. Cena norādīta par vienu vienību.</p>
+{% set labels={'brand':'Ražotājs','width':'Platums','profile':'Profils','diameter':'Diametrs','season':'Sezona','pcd':'Skrūves (PCD)','et':'Iznesums (ET)','dia':'Centrs (DIA)','rim_width':'Platums (J)','material':'Veids'} %}
+<form class="panel formrow">
+<label>Meklēt<input name="q" value="{{q.get('q','')}}" placeholder="Modelis"></label>
+{% for key,options in choices.items() %}<label>{{labels[key]}}<select name="{{key}}"><option value="">Visi</option>{% for o in options %}<option value="{{o}}" {{'selected' if q.get(key)==o|string}}>{{'R' if key=='diameter'}}{{o}}</option>{% endfor %}</select></label>{% endfor %}
+<label>Cena līdz (€)<input type="number" step=".01" min=".01" name="price" value="{{q.get('price','')}}"></label><label>Vismaz (gab.)<input type="number" min="0" name="qty" value="{{q.get('qty','')}}"></label><button class="btn sm">Filtrēt</button><a class="btn dark sm" href="{{path}}">Atiestatīt</a>
+</form>
+<p>Atrastas preces · {{items|length}}</p>{% include 'cards.html' %}
+</div>{% endblock %}

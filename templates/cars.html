@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Auto izmēri{% endblock %}{% block content %}
+<div class="wrap section"><h2>Izmēri pēc auto</h2>
+<p>Izvēlies auto no mācību datubāzes. Izmēri ir izdomāti un nav paredzēti reālai montāžai.</p>
+<form class="formrow panel"><label>Marka, modelis, gads un modifikācija<select name="auto" required><option value="">Izvēlieties auto</option>{% for v in cars %}<option value="{{v.id}}" {{'selected' if car and car.id==v.id}}>{{v.brand}} {{v.model}} · {{v.year}} · {{v.variant}}</option>{% endfor %}</select></label><button class="btn sm">Rādīt izmērus</button></form>
+{% if car %}<div class="grid two"><div class="panel"><b>Riepas</b><p>{{car.width}}/{{car.profile}} R{{car.diameter}}</p></div><div class="panel"><b>Diski</b><p>{{car.rim_width}}J R{{car.diameter}} · {{car.pcd}} · ET{{car.et}} · DIA {{car.dia}}</p></div></div>
+{% include 'cards.html' %}{% endif %}</div>{% endblock %}

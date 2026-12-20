@@ -94,3 +94,53 @@ def home(request: Request):
 def prices(request: Request):
     with database() as c:
         return page(request, "prices", services=services(c))
+
+
+@app.get("/riepas")
+@app.get("/diski")
+def listing(request: Request):
+    kind = request.url.path[1:]
+    with database() as c:
+        all_products = goods(c, kind)
+        fields = (
+            ["brand", "width", "profile", "diameter", "season"]
+            if kind == "riepas"
+            else ["brand", "diameter", "pcd", "et", "dia", "rim_width", "material"]
+        )
+        choices = {k: sorted({p[k] for p in all_products}) for k in fields}
+        filters = {
+            k: v
+            for k, v in request.query_params.items()
+            if k in fields + ["q", "price", "qty"]
+        }
+        return page(
+            request,
+            "catalog",
+            kind=kind,
+            items=goods(c, kind, **filters),
+            choices=choices,
+        )
+
+
+@app.get("/prece/{pid}")
+def detail(request: Request, pid: int):
+    with database() as c:
+        result = goods(c, id=number(pid))
+        if not result:
+            raise Invalid("Prece nav atrasta.")
+        return page(request, "detail", p=result[0])
+
+
+@app.get("/izmeri")
+def fitment(request: Request, auto: int = 0):
+    with database() as c:
+        cars = vehicles(c)
+        car = next((v for v in cars if v["id"] == auto), None)
+        items = []
+        if car:
+            for k, fields in [
+                ("riepas", ["diameter", "width", "profile"]),
+                ("diski", ["diameter", "et", "rim_width", "pcd", "dia"]),
+            ]:
+                items.extend(goods(c, k, qty=1, **{f: car[f] for f in fields}))
+        return page(request, "cars", cars=cars, car=car, items=items)

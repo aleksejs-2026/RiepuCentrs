@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}{{p.brand}} {{p.model}}{% endblock %}
+{% block content %}<div class="wrap section"><a class="link" href="/{{p.kind}}">← {{p.kind|capitalize}}</a>
+<div class="panel grid two">
+<img class="portrait" src="/static/{{p.kind}}.webp" alt="{{p.kind}}"><div class="stack">
+<div class="eyebrow">{{p.season or p.material}} · #{{p.id}}</div>
+<h2>{{p.brand}} {{p.model}}</h2><h3>{{p.size}}</h3>
+<p>Jauna prece · Attēls ir ilustratīvs</p><div class="row spread"><h3>{{p.cents|money}} / gab.</h3><span>Četras vienības · {{(4*p.cents)|money}}</span></div>
+<span class="good">Pieejams rezervācijai · {{p.available}} gab.</span>
+{% if p.available %}<form action="/grozs/pievienot" method="post" class="formrow">{{hidden()}}<input type="hidden" name="id" value="{{p.id}}">
+<label>Daudzums<input type="number" id="units" data-price="{{p.cents}}" name="qty" min="1" max="{{[100,p.available]|min}}" value="1" required></label>
+<button class="btn">{{icon('cart')}} Pievienot grozam</button></form>
+<b id="cost" aria-live="polite"></b>{% endif %}<p>Rezervācija ir spēkā 24 stundas. Apmaksa servisā.</p></div></div></div>{% endblock %}
