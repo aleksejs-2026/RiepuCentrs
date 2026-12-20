@@ -4,9 +4,9 @@
 <div class="grid two"><div class="stack panel">
 <h3>1. Datums un laiks</h3>
 <form class="formrow"><label>Datums<input type="date" name="day" required value="{{day}}" min="{{today}}"></label>
-{% for k in ['edit','service'] %}{% if q.get(k) %}<input type="hidden" name="{{k}}" value="{{q[k]}}">{% endif %}{% endfor %}
+{% for k in ['edit','service','cart'] %}{% if q.get(k) %}<input type="hidden" name="{{k}}" value="{{q[k]}}">{% endif %}{% endfor %}
 <button class="btn sm dark">Rādīt laikus</button></form>
-<div class="days">{% for d in days if d.weekday()<5 %}<a class="{{'chosen' if d.isoformat()==day}}" href="?day={{d.isoformat()}}&edit={{edit}}&service={{q.get('service','')|urlencode}}">{{week[d.weekday()]}}<br><b>{{d.strftime('%d.%m.')}}</b></a>{% endfor %}</div>
+<div class="days">{% for d in days if d.weekday()<5 %}<a class="{{'chosen' if d.isoformat()==day}}" href="?day={{d.isoformat()}}&edit={{edit}}&cart={{q.get('cart','')|urlencode}}&service={{q.get('service','')|urlencode}}">{{week[d.weekday()]}}<br><b>{{d.strftime('%d.%m.')}}</b></a>{% endfor %}</div>
 <b>{{day|lv}}</b>
 <div class="slots">{% for h,state in slots.items() %}
 <label><input type="radio" name="hour" value="{{h}}" form="booking" {{'disabled' if state!='Brīvs'}} {{'checked' if old and old.hour==h and state=='Brīvs'}} required><span>{{'%02d'|format(h)}}:00<small>{{state}}</small></span></label>

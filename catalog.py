@@ -92,7 +92,7 @@ def goods(c, kind=None, admin=False, **filters):
                 "dia",
                 "material",
             )
-            if filters.get(k)
+            if filters.get(k) not in (None, "")
         ):
             continue
         result.append(p)

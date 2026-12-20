@@ -5,7 +5,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from db import database
-from catalog import goods, vehicles, services
+from catalog import goods, vehicles, services, number
 from booking import slots
 
 hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", "testserver"]
@@ -47,6 +47,7 @@ def brivie_laiki(datums: str) -> dict:
 
 
 def products(kind, n, **kw):
+    n = number(n, 1, 100)
     with database() as c:
         result = goods(c, kind, qty=n, **kw)
     return answer(

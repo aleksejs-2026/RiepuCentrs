@@ -11,7 +11,7 @@
 {% macro hidden() %}<input type="hidden" name="csrf" value="{{csrf}}">{% endmacro %}
 {% macro logo() %}<a class="logo" href="/"><svg viewBox="0 0 42 38" aria-hidden="true"><g fill="#ff591b" transform="skewX(-19) translate(12 0)"><path d="M0 3H10V12L0 19ZM0 23L10 16V35H0ZM14 3H24V19L14 12ZM14 16L24 23V35H14Z"/></g></svg>Riepu<span>Centrs</span></a>{% endmacro %}
 <header><div class="wrap bar">{{logo()}}
-<nav id="menu">{% for url,label in [('/','Sākums'),('/riepas','Riepas'),('/diski','Diski'),('/izmeri','Auto izmēri'),('/pakalpojumi','Pakalpojumi'),('/#kontakti','Kontakti')] %}<a href="{{url}}" class="{{'active' if path==url}}">{{label}}</a>{% endfor %}</nav>
+<nav id="menu">{% for url,label in [('/','Sākums'),('/riepas','Riepas'),('/diski','Diski'),('/izmeri','Auto izmēri'),('/pakalpojumi','Pakalpojumi'),('/pieraksts','Pieraksts'),('/#kontakti','Kontakti')] %}<a href="{{url}}" class="{{'active' if path==url}} {{'mobileOnly' if url=='/pieraksts'}}">{{label}}</a>{% endfor %}</nav>
 <a href="/grozs" class="basket" aria-label="Grozs, {{count}} preces">{{icon('cart')}}{% if count %}<b>{{count}}</b>{% endif %}</a>
 <a href="/pieraksts" class="btn top">{{icon('calendar')}} Pierakstīties</a>
 <button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Izvēlne">{{icon('menu')}}</button></div></header>
