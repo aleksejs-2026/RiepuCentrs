@@ -13,6 +13,7 @@ from booking import clock, next_free, slots, parse_day, book, block, change, STA
 from orders import reserve, finish, orders, ORDER
 from security import setup_admin, authenticate, token, check
 from seed import seed, RIGA, SEASONS
+from assistant_tools import server
 
 
 @asynccontextmanager
@@ -20,10 +21,12 @@ async def lifespan(app):
     seed()
     with database(True) as c:
         setup_admin(c)
-    yield
+    async with server.session_manager.run():
+        yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.router.routes.extend(server.streamable_http_app().routes)
 secret = os.getenv("SESSION_SECRET", "")
 if os.getenv("RENDER") and len(secret) < 32:
     raise RuntimeError("Iestatiet SESSION_SECRET")
