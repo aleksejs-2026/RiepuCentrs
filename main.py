@@ -144,3 +144,109 @@ def fitment(request: Request, auto: int = 0):
             ]:
                 items.extend(goods(c, k, qty=1, **{f: car[f] for f in fields}))
         return page(request, "cars", cars=cars, car=car, items=items)
+
+
+@app.get("/pieraksts")
+def booking_form(request: Request, day: str = "", edit: int = 0):
+    with database() as c:
+        old = None
+        if edit:
+            if not request.session.get("admin"):
+                return go("/admin")
+            old = one(
+                c, "SELECT * FROM appointments WHERE id=? AND status='confirmed'", edit
+            )
+            if not old:
+                raise Invalid("Pieraksts nav atrasts.")
+        day = (
+            parse_day(day).isoformat()
+            if day
+            else (old["day"] if old else next_free(c)[0])
+        )
+        days = [clock().date() + timedelta(days=i) for i in range(10)]
+        return page(
+            request,
+            "booking",
+            day=day,
+            days=days,
+            slots=slots(c, day, edit),
+            services=services(c),
+            old=old,
+            edit=edit,
+        )
+
+
+@app.get("/grozs")
+def cart(request: Request):
+    with database() as c:
+        cart = request.session.get("cart", {})
+        products = {str(p["id"]): p for p in goods(c, admin=True)}
+        items = [(products[key], v) for key, v in cart.items() if key in products]
+        return page(
+            request,
+            "cart",
+            items=items,
+            total=sum(p["cents"] * qty for p, qty in items),
+        )
+
+
+@app.get("/apstiprinajums")
+def success(request: Request):
+    return page(request, "success", receipt=request.session.get("receipt", {}))
+
+
+def public_action(r, action, f):
+    cart = r.session.get("cart", {}).copy()
+    if action == "iziet":
+        r.session.clear()
+        return go("/")
+    if action == "ieiet":
+        with database() as c:
+            uid = authenticate(c, f)
+        r.session.clear()
+        r.session.update(admin=uid, cart=cart)
+        return go("/admin")
+    if action in ("grozs/pievienot", "grozs/mainit", "grozs/nonemt"):
+        key = str(number(f.get("id")))
+        if action == "grozs/nonemt":
+            cart.pop(key, None)
+        else:
+            qty = number(f.get("qty"), 1, 100) + (
+                cart.get(key, 0) if action == "grozs/pievienot" else 0
+            )
+            with database() as c:
+                found = goods(c, id=key)
+                if not found or qty > min(100, found[0]["available"]):
+                    raise Invalid(
+                        "Nepietiekams pieejamais daudzums vai pārsniegts 100 gab. limits."
+                    )
+            cart[key] = qty
+        r.session["cart"] = cart
+        return go("/grozs")
+    if action not in ("pieraksts", "rezervet"):
+        raise Invalid("Nezināma darbība.")
+    sell = bool(f.get("sale") and r.session.get("admin"))
+    edit = number(f["edit"]) if r.session.get("admin") and f.get("edit") else 0
+    receipt = {}
+    with database(True) as c:
+        if action == "pieraksts":
+            bid = book(c, f, edit)
+            receipt.update(bid=bid, day=f["day"], hour=int(f["hour"]))
+        if action == "rezervet" or (f.get("with_cart") and not edit):
+            rid, total = reserve(c, cart, f.get("phone"), sell, receipt.get("bid"))
+            receipt.update(rid=rid, total=total, sold=sell)
+    if "rid" in receipt:
+        r.session.pop("cart", None)
+    r.session["receipt"] = receipt
+    return go("/apstiprinajums")
+
+
+@app.post("/{action:path}")
+async def submit(request: Request, action: str):
+    async with request.form(max_fields=40, max_files=0) as f:
+        check(request.session, f)
+        if action.startswith("admin/"):
+            if not request.session.get("admin"):
+                return go("/admin")
+            return await run_in_threadpool(admin_action, request, action[6:], f)
+        return await run_in_threadpool(public_action, request, action, f)

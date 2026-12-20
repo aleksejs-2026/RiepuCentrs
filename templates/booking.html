@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}Pieraksts{% endblock %}{% block content %}
+<div class="wrap section"><h2>{{'Mainīt pierakstu' if old else 'Pieraksts riepu maiņai'}}</h2>
+<p>Darba dienās no 09:00 līdz 18:00 · 60 minūtes · Rīgas laiks</p>
+<div class="grid two"><div class="stack panel">
+<h3>1. Datums un laiks</h3>
+<form class="formrow"><label>Datums<input type="date" name="day" required value="{{day}}" min="{{today}}"></label>
+{% for k in ['edit','service'] %}{% if q.get(k) %}<input type="hidden" name="{{k}}" value="{{q[k]}}">{% endif %}{% endfor %}
+<button class="btn sm dark">Rādīt laikus</button></form>
+<div class="days">{% for d in days if d.weekday()<5 %}<a class="{{'chosen' if d.isoformat()==day}}" href="?day={{d.isoformat()}}&edit={{edit}}&service={{q.get('service','')|urlencode}}">{{week[d.weekday()]}}<br><b>{{d.strftime('%d.%m.')}}</b></a>{% endfor %}</div>
+<b>{{day|lv}}</b>
+<div class="slots">{% for h,state in slots.items() %}
+<label><input type="radio" name="hour" value="{{h}}" form="booking" {{'disabled' if state!='Brīvs'}} {{'checked' if old and old.hour==h and state=='Brīvs'}} required><span>{{'%02d'|format(h)}}:00<small>{{state}}</small></span></label>
+{% endfor %}</div>
+{% if not slots %}<p>Brīvdienās serviss ir slēgts.</p>{% elif 'Brīvs' not in slots.values() %}<p>Šajā dienā nav brīvu laiku.</p>{% endif %}
+</div>
+<form id="booking" method="post" action="/pieraksts" class="stack panel">{{hidden()}}<h3>2. Pieraksta dati</h3>
+{% if old %}<input type="hidden" name="edit" value="{{edit}}">{% endif %}
+<input type="hidden" name="day" value="{{day}}">
+<label>Pakalpojums<select name="service">{% for s in services %}<option value="{{s.id}}" {{'selected' if (old and old.service_id==s.id) or q.get('service')==s.id|string}}>{{s.name}} · {{s.cents|money}}</option>{% endfor %}</select></label>
+<label>Tālruņa numurs *<input name="phone" type="tel" required placeholder="8 cipari" value="{{old.phone if old}}"></label>
+<div class="formrow"><label>Vārds<input name="name" maxlength="60" value="{{old.name if old}}"></label><label>Automašīna<input name="car" maxlength="80" value="{{old.car if old}}"></label></div>
+<label>Komentārs<textarea name="note" maxlength="250">{{old.note if old}}</textarea></label>
+{% if count and not old %}<label class="row"><input type="checkbox" name="with_cart" {{'checked' if q.get('cart')}}>Rezervēt arī groza saturu uz 24 h ({{count}} gab.)</label>{% endif %}
+<p class="warning">Mācību vietne. Izmantojiet tikai izdomātus datus.</p>
+<button class="btn" {{'disabled' if 'Brīvs' not in slots.values()}}>{{'Saglabāt izmaiņas' if old else 'Apstiprināt pierakstu'}} {{icon('arrow')}}</button>
+</form></div></div>{% endblock %}

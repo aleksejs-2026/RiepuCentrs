@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<div class="wrap"><div class="panel stack smallbox">
+{% if receipt.bid %}<h3>Pieraksts veiksmīgi apstiprināts!</h3><b>RC-{{'%06d'|format(receipt.bid)}} · {{receipt.day|lv}} · {{'%02d'|format(receipt.hour)}}:00</b>{% endif %}
+{% if receipt.rid %}<h3>{{'Pārdošana pabeigta' if receipt.sold else 'Preces rezervētas uz 24 stundām'}}</h3><b>#{{receipt.rid}} · {{receipt.total|money}}</b>{% endif %}
+<a class="btn" href="/">Uz sākumu</a></div></div>{% endblock %}

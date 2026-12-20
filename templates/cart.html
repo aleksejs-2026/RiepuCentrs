@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Grozs{% endblock %}{% block content %}
+<div class="wrap section"><div class="row spread"><h2>Grozs</h2><div class="row"><a class="link" href="/riepas">+ Riepas</a><a class="link" href="/diski">+ Diski</a></div></div>
+{% if items %}<div class="grid two"><div class="stack">
+{% for p,n in items %}<form class="panel stack" action="/grozs/mainit" method="post">{{hidden()}}<input type="hidden" name="id" value="{{p.id}}">
+<h3>{{p.brand}} {{p.model}}</h3><span>{{p.size}} · {{p.cents|money}} / gab.</span><div class="formrow"><label>Skaits<input name="qty" type="number" min="1" value="{{n}}" required></label><button class="btn dark sm">Mainīt</button><button class="btn sm" formnovalidate formaction="/grozs/nonemt">Izņemt</button></div><b>{{(p.cents*n)|money}}</b>
+{% if not p.visible or p.available<n %}<span class="bad">Prece nav pieejama izvēlētajā daudzumā.</span>{% endif %}</form>{% endfor %}</div>
+<form action="/rezervet" method="post" class="panel stack">{{hidden()}}<h3>Kopā · {{total|money}}</h3><p>Preces rezervējam uz 24 stundām. Samaksa servisā. Rezervācija bez montāžas neaizņem laiku kalendārā.</p>
+<label>Tālruņa numurs *<input name="phone" type="tel" required placeholder="8 cipari"></label>
+<p class="warning">Ievadiet tikai izdomātus datus.</p><button class="btn">Rezervēt preces</button>{% if admin %}<button class="btn dark" name="sale" value="1">Pārdot uzreiz</button>{% endif %}<a href="/pieraksts?cart=1" class="textlink">Rezervēt kopā ar riepu maiņu {{icon('arrow')}}</a></form></div>
+{% else %}<p>Grozs ir tukšs. Izvēlieties preces katalogā.</p><a href="/riepas" class="btn">Apskatīt riepas</a>{% endif %}</div>{% endblock %}
